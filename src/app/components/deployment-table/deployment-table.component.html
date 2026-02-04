@@ -1,0 +1,121 @@
+<div class="deployment-container">
+    <div class="header">
+        <h1>Deployment Schedule</h1>
+        <button (click)="refreshData()" [disabled]="isLoading">
+            {{ isLoading ? 'Loading...' : 'Refresh' }}
+        </button>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-container">
+        <div class="filters-title">Filters:</div>
+        <div class="filters-row">
+            <div class="filter-group">
+                <label for="productFilter">Product:</label>
+                <select
+                        id="productFilter"
+                        [(ngModel)]="selectedProduct"
+                        (change)="onProductChange()"
+                        class="filter-select">
+                    <option value="">All Products</option>
+                    <option *ngFor="let product of availableProducts" [value]="product">
+                        {{ product }}
+                    </option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="componentFilter">Component:</label>
+                <select
+                        id="componentFilter"
+                        [(ngModel)]="selectedComponent"
+                        (change)="onComponentChange()"
+                        class="filter-select">
+                    <option value="">All Components</option>
+                    <option *ngFor="let component of availableComponents" [value]="component">
+                        {{ component }}
+                    </option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="environmentFilter">Environment:</label>
+                <select
+                        id="environmentFilter"
+                        [(ngModel)]="selectedEnvironment"
+                        (change)="onEnvironmentChange()"
+                        class="filter-select">
+                    <option value="">All Environments</option>
+                    <option *ngFor="let env of availableEnvironments" [value]="env">
+                        {{ env }}
+                    </option>
+                </select>
+            </div>
+
+            <button
+                    *ngIf="hasActiveFilters"
+                    (click)="clearFilters()"
+                    class="clear-filters-btn">
+                Clear Filters
+            </button>
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend-container">
+        <div class="legend-title">Environment Legend:</div>
+        <div class="legend-items">
+            <div *ngFor="let item of legend" class="legend-item">
+                <span class="circle" [ngClass]="'circle-' + item.environment.toLowerCase()"></span>
+                <span class="legend-label">{{ item.label }} ({{ item.environment }})</span>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="error" class="error-message">
+        {{ error }}
+    </div>
+
+    <div *ngIf="isLoading" class="loading-spinner">
+        Loading deployment schedule...
+    </div>
+
+    <div *ngIf="!isLoading && !error" class="table-wrapper">
+        <table class="deployment-table">
+            <thead>
+            <tr>
+                <th class="sticky-col product-col">Product</th>
+                <th class="sticky-col component-col">Component</th>
+                <th *ngFor="let dateCol of dateColumns"
+                    [class.weekend]="isWeekend(dateCol)"
+                    class="date-col">
+                    <div class="date-header">
+                        <div class="day-of-week">{{ dateCol.dayOfWeek }}</div>
+                        <div class="date-number">{{ dateCol.displayDate }}</div>
+                    </div>
+                </th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let row of filteredDeploymentRows">
+                <td class="sticky-col product-col">{{ row.product }}</td>
+                <td class="sticky-col component-col">{{ row.component }}</td>
+                <td *ngFor="let dateCol of dateColumns"
+                    [class.weekend]="isWeekend(dateCol)"
+                    class="date-cell">
+            <span *ngIf="getDeploymentForDate(row, dateCol)"
+                  class="circle"
+                  [ngClass]="getCircleClass(getDeploymentForDate(row, dateCol))"
+                  [title]="getDeploymentForDate(row, dateCol) + ' deployment on ' + dateCol.date.toLocaleDateString()">
+            </span>
+                </td>
+            </tr>
+            <tr *ngIf="filteredDeploymentRows.length === 0">
+                <td [attr.colspan]="dateColumns.length + 2" class="no-data">
+                    {{ hasActiveFilters ? 'No deployments match the selected filters' : 'No deployments scheduled' }}
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
