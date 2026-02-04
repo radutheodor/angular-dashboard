@@ -1,2 +1,19 @@
-<app-deployment-table></app-deployment-table>
-<app-chart-dashboard></app-chart-dashboard>
+<div class="app-container">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>📊 Analytics Dashboard</h1>
+        </div>
+        <div class="nav-links">
+            <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
+                Charts Dashboard
+            </a>
+            <a routerLink="/deployments" routerLinkActive="active" class="nav-link">
+                Deployment Schedule
+            </a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <router-outlet></router-outlet>
+    </main>
+</div>

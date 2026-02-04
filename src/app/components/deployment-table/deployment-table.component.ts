@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { DataService, DeploymentData } from '../../services/data.service';
 
 interface DateColumn {
@@ -10,11 +12,13 @@ interface DateColumn {
 interface DeploymentRow {
     product: string;
     component: string;
-    deployments: Map<string, string>; // key: date string (YYYY-MM-DD), value: environment (DEV/TEST/UAT/PROD)
+    deployments: Map<string, string>;
 }
 
 @Component({
     selector: 'app-deployment-table',
+    standalone: true,
+    imports: [CommonModule, FormsModule],
     templateUrl: './deployment-table.component.html',
     styleUrls: ['./deployment-table.component.css']
 })
@@ -26,17 +30,14 @@ export class DeploymentTableComponent implements OnInit {
     isLoading = true;
     error: string | null = null;
 
-    // Filter values
     selectedProduct: string = '';
     selectedComponent: string = '';
     selectedEnvironment: string = '';
 
-    // Available filter options
     availableProducts: string[] = [];
     availableComponents: string[] = [];
     availableEnvironments: string[] = ['DEV', 'TEST', 'UAT', 'PROD'];
 
-    // Legend configuration
     legend = [
         { environment: 'DEV', color: 'white', label: 'Development' },
         { environment: 'TEST', color: 'gray', label: 'Test' },
@@ -53,7 +54,7 @@ export class DeploymentTableComponent implements OnInit {
 
     generateDateColumns(): void {
         const today = new Date();
-        const daysToShow = 60; // 2 months window
+        const daysToShow = 60;
 
         this.dateColumns = [];
 
@@ -91,7 +92,6 @@ export class DeploymentTableComponent implements OnInit {
     }
 
     processDeploymentData(data: DeploymentData[]): void {
-        // Group deployments by product and component
         const rowMap = new Map<string, DeploymentRow>();
 
         data.forEach(deployment => {
@@ -108,7 +108,6 @@ export class DeploymentTableComponent implements OnInit {
             const row = rowMap.get(key)!;
             const dateKey = this.formatDateKey(new Date(deployment.date));
 
-            // If multiple deployments on same day, prioritize higher environment
             const envPriority: { [key: string]: number } = { 'DEV': 1, 'TEST': 2, 'UAT': 3, 'PROD': 4 };
             const existingEnv = row.deployments.get(dateKey);
 
@@ -117,7 +116,6 @@ export class DeploymentTableComponent implements OnInit {
             }
         });
 
-        // Convert map to array and sort by product, then component
         this.deploymentRows = Array.from(rowMap.values()).sort((a, b) => {
             if (a.product !== b.product) {
                 return a.product.localeCompare(b.product);
@@ -127,26 +125,20 @@ export class DeploymentTableComponent implements OnInit {
     }
 
     extractFilterOptions(): void {
-        // Extract unique products
         this.availableProducts = [...new Set(this.deploymentRows.map(row => row.product))].sort();
-
-        // Extract all unique components
         this.availableComponents = [...new Set(this.deploymentRows.map(row => row.component))].sort();
     }
 
     applyFilters(): void {
         this.filteredDeploymentRows = this.deploymentRows.filter(row => {
-            // Filter by product
             if (this.selectedProduct && row.product !== this.selectedProduct) {
                 return false;
             }
 
-            // Filter by component
             if (this.selectedComponent && row.component !== this.selectedComponent) {
                 return false;
             }
 
-            // Filter by environment - check if this row has any deployment in the selected environment
             if (this.selectedEnvironment) {
                 const hasEnvironment = Array.from(row.deployments.values()).some(
                     env => env === this.selectedEnvironment
@@ -159,7 +151,6 @@ export class DeploymentTableComponent implements OnInit {
             return true;
         });
 
-        // Update available components based on selected product
         if (this.selectedProduct) {
             this.availableComponents = [...new Set(
                 this.deploymentRows
@@ -167,7 +158,6 @@ export class DeploymentTableComponent implements OnInit {
                     .map(row => row.component)
             )].sort();
 
-            // Reset component filter if it's no longer available
             if (this.selectedComponent && !this.availableComponents.includes(this.selectedComponent)) {
                 this.selectedComponent = '';
             }
@@ -206,7 +196,6 @@ export class DeploymentTableComponent implements OnInit {
         const dateKey = this.formatDateKey(dateColumn.date);
         const environment = row.deployments.get(dateKey) || null;
 
-        // If environment filter is active, only show deployments matching that environment
         if (this.selectedEnvironment && environment !== this.selectedEnvironment) {
             return null;
         }
@@ -225,7 +214,7 @@ export class DeploymentTableComponent implements OnInit {
 
     isWeekend(dateColumn: DateColumn): boolean {
         const day = dateColumn.date.getDay();
-        return day === 0 || day === 6; // Sunday or Saturday
+        return day === 0 || day === 6;
     }
 
     get hasActiveFilters(): boolean {

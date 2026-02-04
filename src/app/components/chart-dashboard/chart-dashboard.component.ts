@@ -1,19 +1,21 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { BaseChartDirective } from 'ng2-charts';
 import { DataService, ApiData } from '../../services/data.service';
-import { ChartConfiguration, ChartType } from 'chart.js';
+import { ChartConfiguration } from 'chart.js';
 
 @Component({
   selector: 'app-chart-dashboard',
+  standalone: true,
+  imports: [CommonModule, BaseChartDirective],
   templateUrl: './chart-dashboard.component.html',
   styleUrls: ['./chart-dashboard.component.css']
 })
 export class ChartDashboardComponent implements OnInit {
-  
-  // Loading state
+
   isLoading = true;
   error: string | null = null;
 
-  // Bar Chart Configuration
   public barChartData: ChartConfiguration<'bar'>['data'] = {
     labels: [],
     datasets: [{
@@ -38,7 +40,6 @@ export class ChartDashboardComponent implements OnInit {
     }
   };
 
-  // Line Chart Configuration
   public lineChartData: ChartConfiguration<'line'>['data'] = {
     labels: [],
     datasets: [{
@@ -60,7 +61,6 @@ export class ChartDashboardComponent implements OnInit {
     }
   };
 
-  // Pie Chart Configuration
   public pieChartData: ChartConfiguration<'pie'>['data'] = {
     labels: [],
     datasets: [{
@@ -96,15 +96,12 @@ export class ChartDashboardComponent implements OnInit {
 
     this.dataService.getAllData().subscribe({
       next: (data) => {
-        // Update bar chart with sales data
         this.barChartData.labels = data.sales.labels;
         this.barChartData.datasets[0].data = data.sales.values;
 
-        // Update line chart with traffic data
         this.lineChartData.labels = data.traffic.labels;
         this.lineChartData.datasets[0].data = data.traffic.values;
 
-        // Update pie chart with user data
         this.pieChartData.labels = data.users.labels;
         this.pieChartData.datasets[0].data = data.users.values;
 
